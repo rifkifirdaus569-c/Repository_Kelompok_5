@@ -88,7 +88,52 @@ let daftarTagihan: TagihanListrik[] = [
 function hitungBiayaDasar(kwh: number, tarif: number): number {
   return kwh * tarif;
 }
+// SUB-FITUR 1 (Bagian Meisa): Validasi Input Sesuai Flowchart 2 (1/3)
+function inputTeksValid(pesan: string): string {
+  while (true) {
+    const input: string = readlineSync.question(pesan).trim();
+    if (input === '') {
+      console.log('Input tidak boleh kosong!');
+      continue;
+    }
+    return input;
+  }
+}
 
+function inputAngkaValid(pesan: string, min: number, max?: number): number {
+  while (true) {
+    const mentah: string = readlineSync.question(pesan).trim();
+    if (mentah === '') {
+      console.log('Input tidak boleh kosong!');
+      continue;
+    }
+
+    const angka: number = Number(mentah);
+    if (isNaN(angka)) {
+      console.log('Pemakaian, golongan, status, hari harus berupa angka!');
+      continue;
+    }
+
+    if (angka < min || (max !== undefined && angka > max)) {
+      console.log('Nilai tidak boleh negatif / di luar rentang yang diizinkan!');
+      continue;
+    }
+
+    return angka;
+  }
+}
+
+function cekIdDuplikat(id: string): boolean {
+    for (let i = 0; i < daftarTagihan.length; i++) {
+        const tagihan = daftarTagihan[i];
+
+        if (tagihan && tagihan.id.toUpperCase() === id.toUpperCase()) {
+            return true;
+        }
+    }
+
+    return false;
+}
 function tambahTagihan(): void {
   console.log('\n[INFO] Fitur Tambah Tagihan (Create) akan diimplementasikan pada Progress 3.');
 }
@@ -172,3 +217,4 @@ function tampilkanMenu(): void {
 
 // Menjalankan aplikasi utama
 tampilkanMenu();
+//
