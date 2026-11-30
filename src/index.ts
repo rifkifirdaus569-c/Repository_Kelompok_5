@@ -134,6 +134,21 @@ function cekIdDuplikat(id: string): boolean {
 
     return false;
 }
+
+// SUB-FITUR 2 (Bagian Rifki): Penentuan Golongan, Tarif (Switch 1), dan Biaya Dasar
+function prosesGolonganDanTarif(pilihanGolongan: number): { golonganDaya: string; tarifPerKWh: number } {
+  switch (pilihanGolongan) {
+    case 1:
+      return { golonganDaya: 'R1 (900 VA)', tarifPerKWh: 1352 };
+    case 2:
+      return { golonganDaya: 'R2 (1300 VA)', tarifPerKWh: 1444 };
+    case 3:
+      return { golonganDaya: 'B1 (2200 VA)', tarifPerKWh: 1600 };
+    default:
+      return { golonganDaya: 'R1 (900 VA)', tarifPerKWh: 1352 };
+  }
+}
+
 // SUB-FITUR 3 (Bagian Arsyad): Alur Utama Create Data & Operasi Push
 function generateIdUnik(): string {
   let nomor: number = daftarTagihan.length + 1;
@@ -167,7 +182,7 @@ function tambahTagihan(): void {
     hariTerlambat = inputAngkaValid('Masukkan Jumlah Hari Keterlambatan (minimal 1): ', 1);
   }
 
-  // 2. Proses Tarif & Biaya Dasar (Dari Sub-Fitur Rifki)
+  // 2. Tentukan Golongan Daya, Tarif, dan Biaya Dasar
   const { golonganDaya, tarifPerKWh } = prosesGolonganDanTarif(pilihanGolongan);
   const biayaDasar: number = hitungBiayaDasar(pemakaianKWh, tarifPerKWh);
 
@@ -294,4 +309,3 @@ function tampilkanMenu(): void {
 
 // Menjalankan aplikasi utama
 tampilkanMenu();
-//
