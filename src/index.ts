@@ -134,8 +134,85 @@ function cekIdDuplikat(id: string): boolean {
 
     return false;
 }
+// SUB-FITUR 3 (Bagian Arsyad): Alur Utama Create Data & Operasi Push
+function generateIdUnik(): string {
+  let nomor: number = daftarTagihan.length + 1;
+  while (true) {
+    const kandidatId: string = `PLG-${String(nomor).padStart(3, '0')}`;
+    if (!cekIdDuplikat(kandidatId)) {
+      return kandidatId;
+    }
+    nomor++;
+  }
+}
+
 function tambahTagihan(): void {
-  console.log('\n[INFO] Fitur Tambah Tagihan (Create) akan diimplementasikan pada Progress 3.');
+  console.log('\n=== TAMBAH DATA TAGIHAN LISTRIK BARU ===');
+
+  // 1. Input Data Pelanggan (Sesuai urutan Flowchart 2 1/3)
+  const namaPelanggan: string = inputTeksValid('Masukkan Nama Pelanggan: ');
+
+  console.log('Pilih Golongan Daya: 1 = R1 (900 VA), 2 = R2 (1300 VA), 3 = B1 (2200 VA)');
+  const pilihanGolongan: number = inputAngkaValid('Masukkan Golongan Daya (1/2/3): ', 1, 3);
+
+  const pemakaianKWh: number = inputAngkaValid('Masukkan Pemakaian Listrik (kWh): ', 0);
+
+  console.log('Status Pembayaran: 1 = Tepat Waktu, 2 = Terlambat');
+  const statusPembayaran: number = inputAngkaValid('Masukkan Status Pembayaran (1/2): ', 1, 2);
+
+  let isTerlambat: boolean = false;
+  let hariTerlambat: number = 0;
+  if (statusPembayaran === 2) {
+    isTerlambat = true;
+    hariTerlambat = inputAngkaValid('Masukkan Jumlah Hari Keterlambatan (minimal 1): ', 1);
+  }
+
+  // 2. Proses Tarif & Biaya Dasar (Dari Sub-Fitur Rifki)
+  const { golonganDaya, tarifPerKWh } = prosesGolonganDanTarif(pilihanGolongan);
+  const biayaDasar: number = hitungBiayaDasar(pemakaianKWh, tarifPerKWh);
+
+  // 3. Lanjutan Perhitungan Kategori, Denda, Potongan & Total Bayar
+  let kategoriPemakaian: string = 'Normal';
+  if (pemakaianKWh < 150) {
+    kategoriPemakaian = 'Hemat';
+  } else if (pemakaianKWh > 350) {
+    kategoriPemakaian = 'Tinggi';
+  }
+
+  const denda: number = isTerlambat ? hariTerlambat * 5000 : 0;
+  let potongan: number = 0;
+  if (!isTerlambat && kategoriPemakaian === 'Hemat') {
+    potongan = Math.round(biayaDasar * 0.10);
+  } else if (!isTerlambat && kategoriPemakaian === 'Tinggi') {
+    potongan = 25000;
+  }
+
+  const totalBayar: number = biayaDasar + denda - potongan;
+  const idBaru: string = generateIdUnik();
+
+  // 4. Simpan ke Array menggunakan operasi push
+  const tagihanBaru: TagihanListrik = {
+    id: idBaru,
+    namaPelanggan,
+    golonganDaya,
+    pemakaianKWh,
+    kategoriPemakaian,
+    isTerlambat,
+    hariTerlambat,
+    biayaDasar,
+    denda,
+    potongan,
+    totalBayar
+  };
+
+  daftarTagihan.push(tagihanBaru);
+
+  console.log('\n[SUKSES] Data tagihan baru berhasil ditambahkan!');
+  console.log(`ID Pelanggan : ${tagihanBaru.id}`);
+  console.log(`Nama         : ${tagihanBaru.namaPelanggan}`);
+  console.log(`Golongan     : ${tagihanBaru.golonganDaya}`);
+  console.log(`Biaya Dasar  : Rp ${tagihanBaru.biayaDasar.toLocaleString('id-ID')}`);
+  console.log(`Total Bayar  : Rp ${tagihanBaru.totalBayar.toLocaleString('id-ID')}`);
 }
 
 // KERANGKA FUNGSI BERTIPE (Bagian Meisa: Read & Update)
