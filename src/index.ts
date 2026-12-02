@@ -232,7 +232,35 @@ function tambahTagihan(): void {
 
 // KERANGKA FUNGSI BERTIPE (Bagian Meisa: Read & Update)
 function tampilkanSemuaTagihan(): void {
-  console.log('\n[INFO] Fitur Tampilkan Semua Data (Read All) akan diimplementasikan pada Progress 4.');
+  console.log('\n=========================================================================================================');
+  console.log('                                 DAFTAR SELURUH TAGIHAN LISTRIK PELANGGAN');
+  console.log('=========================================================================================================');
+  console.log('ID       | Nama Pelanggan       | Golongan       | Pemakaian | Status        | Total Bayar');
+  console.log('---------------------------------------------------------------------------------------------------------');
+
+  let totalSeluruhTagihan: number = 0;
+
+  daftarTagihan.forEach((tagihan: TagihanListrik) => {
+    const statusTeks: string = tagihan.isTerlambat
+      ? `Terlambat (${tagihan.hariTerlambat}h)`
+      : 'Tepat Waktu';
+
+    const idKolom: string = tagihan.id.padEnd(8);
+    const namaKolom: string = tagihan.namaPelanggan.padEnd(20);
+    const golonganKolom: string = tagihan.golonganDaya.padEnd(14);
+    const kwhKolom: string = `${tagihan.pemakaianKWh} kWh`.padEnd(9);
+    const statusKolom: string = statusTeks.padEnd(13);
+    const totalKolom: string = `Rp ${tagihan.totalBayar.toLocaleString('id-ID')}`;
+
+    console.log(`${idKolom} | ${namaKolom} | ${golonganKolom} | ${kwhKolom} | ${statusKolom} | ${totalKolom}`);
+    totalSeluruhTagihan += tagihan.totalBayar;
+  });
+
+  console.log('---------------------------------------------------------------------------------------------------------');
+  console.log(`Jumlah Pelanggan     : ${daftarTagihan.length} orang`);
+  console.log(`Total Seluruh Tagihan: Rp ${totalSeluruhTagihan.toLocaleString('id-ID')}`);
+  console.log('=========================================================================================================');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 function tampilkanDetailTagihan(): void {
