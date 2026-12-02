@@ -19,7 +19,7 @@ interface TagihanListrik {
 let daftarTagihan: TagihanListrik[] = [
   {
     id: 'PLG-001',
-    namaPelanggan: 'Budi Santoso',
+    namaPelanggan: 'Mas Rusdi',
     golonganDaya: 'R1 (900 VA)',
     pemakaianKWh: 120,
     kategoriPemakaian: 'Hemat',
@@ -32,7 +32,7 @@ let daftarTagihan: TagihanListrik[] = [
   },
   {
     id: 'PLG-002',
-    namaPelanggan: 'Siti Aminah',
+    namaPelanggan: 'Si imut',
     golonganDaya: 'R2 (1300 VA)',
     pemakaianKWh: 250,
     kategoriPemakaian: 'Normal',
@@ -45,7 +45,7 @@ let daftarTagihan: TagihanListrik[] = [
   },
   {
     id: 'PLG-003',
-    namaPelanggan: 'Andi Wijaya',
+    namaPelanggan: 'Kesatria',
     golonganDaya: 'B1 (2200 VA)',
     pemakaianKWh: 450,
     kategoriPemakaian: 'Tinggi',
@@ -58,7 +58,7 @@ let daftarTagihan: TagihanListrik[] = [
   },
   {
     id: 'PLG-004',
-    namaPelanggan: 'Dewi Lestari',
+    namaPelanggan: 'Anya',
     golonganDaya: 'R1 (900 VA)',
     pemakaianKWh: 95,
     kategoriPemakaian: 'Hemat',
@@ -71,7 +71,7 @@ let daftarTagihan: TagihanListrik[] = [
   },
   {
     id: 'PLG-005',
-    namaPelanggan: 'Rizky Pratama',
+    namaPelanggan: 'Mas Levi',
     golonganDaya: 'R2 (1300 VA)',
     pemakaianKWh: 310,
     kategoriPemakaian: 'Normal',
@@ -229,10 +229,46 @@ function tambahTagihan(): void {
   console.log(`Biaya Dasar  : Rp ${tagihanBaru.biayaDasar.toLocaleString('id-ID')}`);
   console.log(`Total Bayar  : Rp ${tagihanBaru.totalBayar.toLocaleString('id-ID')}`);
 }
-
+// Helper format mata uang Rupiah untuk fitur Read (Bagian Rifki)
+function formatRupiah(nominal: number): string {
+  return `Rp ${nominal.toLocaleString('id-ID')}`;
+}
 // KERANGKA FUNGSI BERTIPE (Bagian Meisa: Read & Update)
 function tampilkanSemuaTagihan(): void {
-  console.log('\n[INFO] Fitur Tampilkan Semua Data (Read All) akan diimplementasikan pada Progress 4.');
+  console.log('\n=========================================================================================================');
+  console.log('                                 DAFTAR SELURUH TAGIHAN LISTRIK PELANGGAN');
+  console.log('=========================================================================================================');
+  if (daftarTagihan.length === 0) {
+  console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+  return;
+}
+  console.log('ID       | Nama Pelanggan       | Golongan       | Pemakaian | Status        | Total Bayar');
+  console.log('---------------------------------------------------------------------------------------------------------');
+
+  let totalSeluruhTagihan: number = 0;
+
+  daftarTagihan.forEach((tagihan: TagihanListrik) => {
+    const statusTeks: string = tagihan.isTerlambat
+      ? `Terlambat (${tagihan.hariTerlambat}h)`
+      : 'Tepat Waktu';
+
+    const idKolom: string = tagihan.id.padEnd(8);
+    const namaKolom: string = tagihan.namaPelanggan.padEnd(20);
+    const golonganKolom: string = tagihan.golonganDaya.padEnd(14);
+    const kwhKolom: string = `${tagihan.pemakaianKWh} kWh`.padEnd(9);
+    const statusKolom: string = statusTeks.padEnd(13);
+    const totalKolom: string = `Rp ${tagihan.totalBayar.toLocaleString('id-ID')}`;
+
+    console.log(`${idKolom} | ${namaKolom} | ${golonganKolom} | ${kwhKolom} | ${statusKolom} | ${totalKolom}`);
+    totalSeluruhTagihan += tagihan.totalBayar;
+  });
+
+  console.log('---------------------------------------------------------------------------------------------------------');
+  console.log(`Jumlah Pelanggan     : ${daftarTagihan.length} orang`);
+  console.log(`Total Seluruh Tagihan: Rp ${totalSeluruhTagihan.toLocaleString('id-ID')}`);
+  console.log('=========================================================================================================');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 function tampilkanDetailTagihan(): void {
