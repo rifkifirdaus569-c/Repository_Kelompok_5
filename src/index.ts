@@ -264,7 +264,40 @@ function tampilkanSemuaTagihan(): void {
 }
 
 function tampilkanDetailTagihan(): void {
-  console.log('\n[INFO] Fitur Struk Detail per ID (Read Detail) akan diimplementasikan pada Progress 4.');
+  console.log('\n======================================================');
+  console.log('         STRUK DETAIL TAGIHAN LISTRIK PELANGGAN');
+  console.log('======================================================');
+
+  const idDicari: string = inputTeksValid('Masukkan ID Pelanggan (contoh: PLG-001): ');
+
+  const dataDitemukan: TagihanListrik | undefined = daftarTagihan.find(
+    (item: TagihanListrik) => item.id.toUpperCase() === idDicari.toUpperCase()
+  );
+
+  if (!dataDitemukan) {
+    console.log(`[ERROR] Data tagihan dengan ID "${idDicari.toUpperCase()}" tidak ditemukan!`);
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
+
+  const statusPembayaran: string = dataDitemukan.isTerlambat
+    ? `Terlambat (${dataDitemukan.hariTerlambat} hari)`
+    : 'Tepat Waktu';
+
+  console.log('------------------------------------------------------');
+  console.log(`ID Pelanggan       : ${dataDitemukan.id}`);
+  console.log(`Nama Pelanggan     : ${dataDitemukan.namaPelanggan}`);
+  console.log(`Golongan Daya      : ${dataDitemukan.golonganDaya}`);
+  console.log(`Pemakaian Listrik  : ${dataDitemukan.pemakaianKWh} kWh (${dataDitemukan.kategoriPemakaian})`);
+  console.log(`Status Pembayaran  : ${statusPembayaran}`);
+  console.log('------------------------------------------------------');
+  console.log(`Biaya Dasar        : Rp ${dataDitemukan.biayaDasar.toLocaleString('id-ID')}`);
+  console.log(`Denda Keterlambatan: Rp ${dataDitemukan.denda.toLocaleString('id-ID')}`);
+  console.log(`Potongan / Diskon  : - Rp ${dataDitemukan.potongan.toLocaleString('id-ID')}`);
+  console.log('------------------------------------------------------');
+  console.log(`TOTAL BAYAR        : Rp ${dataDitemukan.totalBayar.toLocaleString('id-ID')}`);
+  console.log('======================================================');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 function ubahTagihan(): void {
