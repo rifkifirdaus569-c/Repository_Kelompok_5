@@ -327,7 +327,11 @@ function ubahTagihan(): void {
   console.log('\n======================================================');
   console.log('            UBAH DATA TAGIHAN LISTRIK (UPDATE)');
   console.log('======================================================');
-
+if (daftarTagihan.length === 0) {
+  console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+  return;
+}
   const idDicari: string = inputTeksValid('Masukkan ID Pelanggan yang akan diubah (contoh: PLG-001): ');
 
   const dataLama: TagihanListrik | undefined = daftarTagihan.find(
@@ -514,7 +518,11 @@ function hapusTagihan(): void {
   console.log('\n======================================================');
   console.log('           HAPUS DATA TAGIHAN LISTRIK (DELETE)');
   console.log('======================================================');
-
+if (daftarTagihan.length === 0) {
+  console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+  return;
+}
   const idDicari: string = inputTeksValid('Masukkan ID Pelanggan yang akan dihapus (contoh: PLG-001): ');
 
   const indexData: number = daftarTagihan.findIndex(
