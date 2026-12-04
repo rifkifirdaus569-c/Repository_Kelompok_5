@@ -557,9 +557,10 @@ if (daftarTagihan.length === 0) {
     ).trim().toUpperCase();
 
     if (konfirmasi === 'Y') {
-      daftarTagihan.splice(indexData, 1);
-      console.log(`\n[SUKSES] Data tagihan dengan ID "${targetData.id}" berhasil dihapus secara permanen.`);
-      break;
+     daftarTagihan.splice(indexData, 1);
+     console.log(`\n[SUKSES] Data tagihan dengan ID "${targetData.id}" berhasil dihapus secara permanen.`);
+     console.log(`[INFO] Sisa data tagihan tersimpan saat ini: ${daftarTagihan.length} pelanggan.`);
+     break;
     } else if (konfirmasi === 'N') {
       console.log('\n[INFO] Penghapusan data dibatalkan. Data tetap tersimpan.');
       break;
