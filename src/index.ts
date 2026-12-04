@@ -88,6 +88,7 @@ let daftarTagihan: TagihanListrik[] = [
 function hitungBiayaDasar(kwh: number, tarif: number): number {
   return kwh * tarif;
 }
+
 // SUB-FITUR 1 (Bagian Meisa): Validasi Input Sesuai Flowchart 2 (1/3)
 function inputTeksValid(pesan: string): string {
   while (true) {
@@ -124,15 +125,13 @@ function inputAngkaValid(pesan: string, min: number, max?: number): number {
 }
 
 function cekIdDuplikat(id: string): boolean {
-    for (let i = 0; i < daftarTagihan.length; i++) {
-        const tagihan = daftarTagihan[i];
-
-        if (tagihan && tagihan.id.toUpperCase() === id.toUpperCase()) {
-            return true;
-        }
+  for (let i = 0; i < daftarTagihan.length; i++) {
+    const tagihan = daftarTagihan[i];
+    if (tagihan && tagihan.id.toUpperCase() === id.toUpperCase()) {
+      return true;
     }
-
-    return false;
+  }
+  return false;
 }
 
 // SUB-FITUR 2 (Bagian Rifki): Penentuan Golongan, Tarif (Switch 1), dan Biaya Dasar
@@ -226,48 +225,58 @@ function tambahTagihan(): void {
   console.log(`ID Pelanggan : ${tagihanBaru.id}`);
   console.log(`Nama         : ${tagihanBaru.namaPelanggan}`);
   console.log(`Golongan     : ${tagihanBaru.golonganDaya}`);
-  console.log(`Biaya Dasar  : Rp ${tagihanBaru.biayaDasar.toLocaleString('id-ID')}`);
-  console.log(`Total Bayar  : Rp ${tagihanBaru.totalBayar.toLocaleString('id-ID')}`);
+  console.log(`Biaya Dasar  : ${formatRupiah(tagihanBaru.biayaDasar)}`);
+  console.log(`Total Bayar  : ${formatRupiah(tagihanBaru.totalBayar)}`);
 }
-// Helper format mata uang Rupiah untuk fitur Read (Bagian Rifki)
+
+// Helper format mata uang Rupiah untuk fitur Read & Update (Bagian Rifki)
 function formatRupiah(nominal: number): string {
   return `Rp ${nominal.toLocaleString('id-ID')}`;
 }
+
 // KERANGKA FUNGSI BERTIPE (Bagian Meisa: Read & Update)
 function tampilkanSemuaTagihan(): void {
-  console.log('\n=========================================================================================================');
-  console.log('                                 DAFTAR SELURUH TAGIHAN LISTRIK PELANGGAN');
-  console.log('=========================================================================================================');
+  console.log('\n===============================================================================================================');
+  console.log('                                    DAFTAR SELURUH TAGIHAN LISTRIK PELANGGAN');
+  console.log('===============================================================================================================');
+
   if (daftarTagihan.length === 0) {
-  console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
-  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
-  return;
-}
-  console.log('ID       | Nama Pelanggan       | Golongan       | Pemakaian | Status        | Total Bayar');
-  console.log('---------------------------------------------------------------------------------------------------------');
+    console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
+
+  console.log('No | ID       | Nama Pelanggan       | Golongan       | Pemakaian | Status        | Total Bayar');
+
+  let garisPembatas: string = '';
+  for (let i: number = 0; i < 111; i++) {
+    garisPembatas += '-';
+  }
+  console.log(garisPembatas);
 
   let totalSeluruhTagihan: number = 0;
 
-  daftarTagihan.forEach((tagihan: TagihanListrik) => {
+  daftarTagihan.forEach((tagihan: TagihanListrik, index: number) => {
     const statusTeks: string = tagihan.isTerlambat
       ? `Terlambat (${tagihan.hariTerlambat}h)`
       : 'Tepat Waktu';
 
+    const noKolom: string = String(index + 1).padEnd(2);
     const idKolom: string = tagihan.id.padEnd(8);
     const namaKolom: string = tagihan.namaPelanggan.padEnd(20);
     const golonganKolom: string = tagihan.golonganDaya.padEnd(14);
     const kwhKolom: string = `${tagihan.pemakaianKWh} kWh`.padEnd(9);
     const statusKolom: string = statusTeks.padEnd(13);
-    const totalKolom: string = `Rp ${tagihan.totalBayar.toLocaleString('id-ID')}`;
+    const totalKolom: string = formatRupiah(tagihan.totalBayar);
 
-    console.log(`${idKolom} | ${namaKolom} | ${golonganKolom} | ${kwhKolom} | ${statusKolom} | ${totalKolom}`);
+    console.log(`${noKolom} | ${idKolom} | ${namaKolom} | ${golonganKolom} | ${kwhKolom} | ${statusKolom} | ${totalKolom}`);
     totalSeluruhTagihan += tagihan.totalBayar;
   });
 
-  console.log('---------------------------------------------------------------------------------------------------------');
+  console.log(garisPembatas);
   console.log(`Jumlah Pelanggan     : ${daftarTagihan.length} orang`);
-  console.log(`Total Seluruh Tagihan: Rp ${totalSeluruhTagihan.toLocaleString('id-ID')}`);
-  console.log('=========================================================================================================');
+  console.log(`Total Seluruh Tagihan: ${formatRupiah(totalSeluruhTagihan)}`);
+  console.log('===============================================================================================================');
   readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
@@ -275,6 +284,12 @@ function tampilkanDetailTagihan(): void {
   console.log('\n======================================================');
   console.log('         STRUK DETAIL TAGIHAN LISTRIK PELANGGAN');
   console.log('======================================================');
+
+  if (daftarTagihan.length === 0) {
+    console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
 
   const idDicari: string = inputTeksValid('Masukkan ID Pelanggan (contoh: PLG-001): ');
 
@@ -299,17 +314,199 @@ function tampilkanDetailTagihan(): void {
   console.log(`Pemakaian Listrik  : ${dataDitemukan.pemakaianKWh} kWh (${dataDitemukan.kategoriPemakaian})`);
   console.log(`Status Pembayaran  : ${statusPembayaran}`);
   console.log('------------------------------------------------------');
-  console.log(`Biaya Dasar        : Rp ${dataDitemukan.biayaDasar.toLocaleString('id-ID')}`);
-  console.log(`Denda Keterlambatan: Rp ${dataDitemukan.denda.toLocaleString('id-ID')}`);
-  console.log(`Potongan / Diskon  : - Rp ${dataDitemukan.potongan.toLocaleString('id-ID')}`);
+  console.log(`Biaya Dasar        : ${formatRupiah(dataDitemukan.biayaDasar)}`);
+  console.log(`Denda Keterlambatan: ${formatRupiah(dataDitemukan.denda)}`);
+  console.log(`Potongan / Diskon  : - ${formatRupiah(dataDitemukan.potongan)}`);
   console.log('------------------------------------------------------');
-  console.log(`TOTAL BAYAR        : Rp ${dataDitemukan.totalBayar.toLocaleString('id-ID')}`);
+  console.log(`TOTAL BAYAR        : ${formatRupiah(dataDitemukan.totalBayar)}`);
   console.log('======================================================');
   readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 function ubahTagihan(): void {
-  console.log('\n[INFO] Fitur Ubah Data Tagihan (Update) akan diimplementasikan pada Progress 5.');
+  console.log('\n======================================================');
+  console.log('            UBAH DATA TAGIHAN LISTRIK (UPDATE)');
+  console.log('======================================================');
+
+  const idDicari: string = inputTeksValid('Masukkan ID Pelanggan yang akan diubah (contoh: PLG-001): ');
+
+  const dataLama: TagihanListrik | undefined = daftarTagihan.find(
+    (item: TagihanListrik) => item.id.toUpperCase() === idDicari.toUpperCase()
+  );
+
+  if (!dataLama) {
+    console.log(`[ERROR] Data tagihan dengan ID "${idDicari.toUpperCase()}" tidak ditemukan!`);
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
+
+  // Tampilkan data lama sebelum diubah
+  console.log('\n--- DATA TAGIHAN SAAT INI ---');
+  console.log(`ID Pelanggan      : ${dataLama.id}`);
+  console.log(`Nama Pelanggan    : ${dataLama.namaPelanggan}`);
+  console.log(`Golongan Daya     : ${dataLama.golonganDaya}`);
+  console.log(`Pemakaian Listrik : ${dataLama.pemakaianKWh} kWh`);
+  console.log(`Status Pembayaran : ${dataLama.isTerlambat ? `Terlambat (${dataLama.hariTerlambat} hari)` : 'Tepat Waktu'}`);
+  console.log(`Total Bayar Lama  : ${formatRupiah(dataLama.totalBayar)}`);
+  console.log('------------------------------------------------------');
+  console.log('(Tekan Enter langsung pada kolom yang tidak ingin diubah)\n');
+
+  // 1. Update Nama Pelanggan (opsional)
+  const inputNamaBaru: string = readlineSync.question(`Nama Pelanggan baru [${dataLama.namaPelanggan}]: `).trim();
+  const namaFinal: string = inputNamaBaru === '' ? dataLama.namaPelanggan : inputNamaBaru;
+
+  // 2. Update Golongan Daya (opsional, tetap tervalidasi jika diisi)
+  let golonganFinal: string = dataLama.golonganDaya;
+  let tarifPerKWh: number = 1352;
+  if (golonganFinal.startsWith('R2')) tarifPerKWh = 1444;
+  else if (golonganFinal.startsWith('B1')) tarifPerKWh = 1600;
+
+  while (true) {
+    const inputGolBaru: string = readlineSync.question(
+      `Golongan Daya baru (1=R1 900VA, 2=R2 1300VA, 3=B1 2200VA) [${dataLama.golonganDaya}]: `
+    ).trim();
+
+    if (inputGolBaru === '') {
+      break;
+    }
+
+    const angkaGol: number = Number(inputGolBaru);
+    if (isNaN(angkaGol) || angkaGol < 1 || angkaGol > 3) {
+      console.log('[ERROR] Pilihan golongan harus angka 1, 2, atau 3!');
+      continue;
+    }
+
+    const hasilGol = prosesGolonganDanTarif(angkaGol);
+    golonganFinal = hasilGol.golonganDaya;
+    tarifPerKWh = hasilGol.tarifPerKWh;
+    break;
+  }
+
+  // 3. Update Pemakaian kWh (opsional, tetap tervalidasi jika diisi)
+  let kwhFinal: number = dataLama.pemakaianKWh;
+  while (true) {
+    const inputKwhBaru: string = readlineSync.question(
+      `Pemakaian Listrik kWh baru [${dataLama.pemakaianKWh}]: `
+    ).trim();
+
+    if (inputKwhBaru === '') {
+      break;
+    }
+
+    const angkaKwh: number = Number(inputKwhBaru);
+    if (isNaN(angkaKwh) || angkaKwh < 0) {
+      console.log('[ERROR] Pemakaian kWh harus berupa angka dan tidak boleh negatif!');
+      continue;
+    }
+
+    kwhFinal = angkaKwh;
+    break;
+  }
+
+  // 4. Update Status Pembayaran & Hari Keterlambatan (opsional)
+  let isTerlambatFinal: boolean = dataLama.isTerlambat;
+  let hariTerlambatFinal: number = dataLama.hariTerlambat;
+
+  while (true) {
+    const statusTeksLama: string = dataLama.isTerlambat ? '2 (Terlambat)' : '1 (Tepat Waktu)';
+    const inputStatusBaru: string = readlineSync.question(
+      `Status Pembayaran baru (1=Tepat Waktu, 2=Terlambat) [${statusTeksLama}]: `
+    ).trim();
+
+    if (inputStatusBaru === '') {
+      if (isTerlambatFinal) {
+        while (true) {
+          const inputHariBaru: string = readlineSync.question(
+            `Jumlah Hari Keterlambatan baru (minimal 1) [${dataLama.hariTerlambat}]: `
+          ).trim();
+          if (inputHariBaru === '') break;
+          const angkaHari: number = Number(inputHariBaru);
+          if (isNaN(angkaHari) || angkaHari < 1) {
+            console.log('[ERROR] Hari keterlambatan harus angka minimal 1!');
+            continue;
+          }
+          hariTerlambatFinal = angkaHari;
+          break;
+        }
+      }
+      break;
+    }
+
+    const angkaStatus: number = Number(inputStatusBaru);
+    if (isNaN(angkaStatus) || (angkaStatus !== 1 && angkaStatus !== 2)) {
+      console.log('[ERROR] Status pembayaran harus angka 1 atau 2!');
+      continue;
+    }
+
+    if (angkaStatus === 1) {
+      isTerlambatFinal = false;
+      hariTerlambatFinal = 0;
+    } else {
+      isTerlambatFinal = true;
+      const defaultHari: number = dataLama.hariTerlambat > 0 ? dataLama.hariTerlambat : 1;
+      while (true) {
+        const inputHariBaru: string = readlineSync.question(
+          `Jumlah Hari Keterlambatan baru (minimal 1) [${defaultHari}]: `
+        ).trim();
+        if (inputHariBaru === '') {
+          hariTerlambatFinal = defaultHari;
+          break;
+        }
+        const angkaHari: number = Number(inputHariBaru);
+        if (isNaN(angkaHari) || angkaHari < 1) {
+          console.log('[ERROR] Hari keterlambatan harus angka minimal 1!');
+          continue;
+        }
+        hariTerlambatFinal = angkaHari;
+        break;
+      }
+    }
+    break;
+  }
+
+  // Hitung ulang seluruh komponen tagihan (konsisten dengan tambahTagihan)
+  const biayaDasarBaru: number = hitungBiayaDasar(kwhFinal, tarifPerKWh);
+
+  let kategoriBaru: string = 'Normal';
+  if (kwhFinal < 150) {
+    kategoriBaru = 'Hemat';
+  } else if (kwhFinal > 350) {
+    kategoriBaru = 'Tinggi';
+  }
+
+  const dendaBaru: number = isTerlambatFinal ? hariTerlambatFinal * 5000 : 0;
+  let potonganBaru: number = 0;
+  if (!isTerlambatFinal && kategoriBaru === 'Hemat') {
+    potonganBaru = Math.round(biayaDasarBaru * 0.10);
+  } else if (!isTerlambatFinal && kategoriBaru === 'Tinggi') {
+    potonganBaru = 25000;
+  }
+
+  const totalBayarBaru: number = biayaDasarBaru + dendaBaru - potonganBaru;
+
+  // Simpan perubahan ke objek dalam array
+  dataLama.namaPelanggan = namaFinal;
+  dataLama.golonganDaya = golonganFinal;
+  dataLama.pemakaianKWh = kwhFinal;
+  dataLama.kategoriPemakaian = kategoriBaru;
+  dataLama.isTerlambat = isTerlambatFinal;
+  dataLama.hariTerlambat = hariTerlambatFinal;
+  dataLama.biayaDasar = biayaDasarBaru;
+  dataLama.denda = dendaBaru;
+  dataLama.potongan = potonganBaru;
+  dataLama.totalBayar = totalBayarBaru;
+
+  console.log('\n[SUKSES] Data tagihan berhasil diperbarui dan dihitung ulang!');
+  console.log(`ID Pelanggan   : ${dataLama.id}`);
+  console.log(`Nama Pelanggan : ${dataLama.namaPelanggan}`);
+  console.log(`Golongan Daya  : ${dataLama.golonganDaya}`);
+  console.log(`Pemakaian      : ${dataLama.pemakaianKWh} kWh (${dataLama.kategoriPemakaian})`);
+  console.log(`Biaya Dasar    : ${formatRupiah(dataLama.biayaDasar)}`);
+  console.log(`Denda          : ${formatRupiah(dataLama.denda)}`);
+  console.log(`Potongan       : - ${formatRupiah(dataLama.potongan)}`);
+  console.log(`Total Baru     : ${formatRupiah(dataLama.totalBayar)}`);
+  console.log('======================================================');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 // KERANGKA FUNGSI BERTIPE (Bagian Rifki: Delete & Search)
