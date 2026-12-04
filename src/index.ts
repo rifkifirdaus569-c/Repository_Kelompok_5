@@ -511,7 +511,57 @@ function ubahTagihan(): void {
 
 // KERANGKA FUNGSI BERTIPE (Bagian Rifki: Delete & Search)
 function hapusTagihan(): void {
-  console.log('\n[INFO] Fitur Hapus Data Tagihan (Delete) akan diimplementasikan pada Progress 5.');
+  console.log('\n======================================================');
+  console.log('           HAPUS DATA TAGIHAN LISTRIK (DELETE)');
+  console.log('======================================================');
+
+  const idDicari: string = inputTeksValid('Masukkan ID Pelanggan yang akan dihapus (contoh: PLG-001): ');
+
+  const indexData: number = daftarTagihan.findIndex(
+    (item: TagihanListrik) => item.id.toUpperCase() === idDicari.toUpperCase()
+  );
+
+  if (indexData === -1) {
+    console.log(`[ERROR] Data tagihan dengan ID "${idDicari.toUpperCase()}" tidak ditemukan!`);
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
+
+  const targetData: TagihanListrik | undefined = daftarTagihan[indexData];
+  if (!targetData) {
+    console.log('[ERROR] Terjadi kesalahan saat membaca data target.');
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
+
+  console.log('\n--- RINCIAN DATA YANG AKAN DIHAPUS ---');
+  console.log(`ID Pelanggan   : ${targetData.id}`);
+  console.log(`Nama Pelanggan : ${targetData.namaPelanggan}`);
+  console.log(`Golongan Daya  : ${targetData.golonganDaya}`);
+  console.log(`Pemakaian      : ${targetData.pemakaianKWh} kWh`);
+  console.log(`Total Bayar    : ${formatRupiah(targetData.totalBayar)}`);
+  console.log('------------------------------------------------------');
+
+  // Validasi konfirmasi Y/N
+  while (true) {
+    const konfirmasi: string = readlineSync.question(
+      `Apakah Anda yakin ingin menghapus data ${targetData.id}? (Y/N): `
+    ).trim().toUpperCase();
+
+    if (konfirmasi === 'Y') {
+      daftarTagihan.splice(indexData, 1);
+      console.log(`\n[SUKSES] Data tagihan dengan ID "${targetData.id}" berhasil dihapus secara permanen.`);
+      break;
+    } else if (konfirmasi === 'N') {
+      console.log('\n[INFO] Penghapusan data dibatalkan. Data tetap tersimpan.');
+      break;
+    } else {
+      console.log('[ERROR] Input tidak valid! Harap ketik Y (Ya) atau N (Tidak).');
+    }
+  }
+
+  console.log('======================================================');
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 function cariTagihan(): void {
