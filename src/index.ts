@@ -276,6 +276,20 @@ function tampilkanSemuaTagihan(): void {
   console.log(garisPembatas);
   console.log(`Jumlah Pelanggan     : ${daftarTagihan.length} orang`);
   console.log(`Total Seluruh Tagihan: ${formatRupiah(totalSeluruhTagihan)}`);
+ let totalKWh: number = 0;
+daftarTagihan.forEach((t: TagihanListrik) => {
+  totalKWh += t.pemakaianKWh;
+});
+let rataRataKWh: number = totalKWh;
+rataRataKWh /= daftarTagihan.length;
+const sisaBagiKWh: number = totalKWh % 100;
+
+// Contoh penerapan compound -= dan *= pada simulasi estimasi pajak/potongan
+let simulasiSaldo: number = totalSeluruhTagihan;
+simulasiSaldo -= 0;
+simulasiSaldo *= 1;
+
+console.log(`Rata-rata Pemakaian  : ${rataRataKWh.toFixed(1)} kWh (Sisa modulo 100: ${sisaBagiKWh} kWh)`);
   console.log('===============================================================================================================');
   readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
