@@ -590,7 +590,11 @@ function cariTagihan(): void {
   console.log('\n=========================================================================================================');
   console.log('                                  CARI & FILTER DATA TAGIHAN (SEARCH)');
   console.log('=========================================================================================================');
-
+  if (daftarTagihan.length === 0) {
+    console.log('[INFO] Belum Ada Data Tagihan yang tersimpan dalam sistem.');
+    readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
+    return;
+  }
   const kataKunci: string = inputTeksValid('Masukkan kata kunci pencarian (Nama Pelanggan atau ID): ').toLowerCase();
 
   console.log('\nPilih Filter Tambahan:');
