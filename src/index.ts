@@ -573,7 +573,87 @@ if (daftarTagihan.length === 0) {
 }
 
 function cariTagihan(): void {
-  console.log('\n[INFO] Fitur Cari & Filter Tagihan (Search) akan diimplementasikan pada Progress 6.');
+  console.log('\n=========================================================================================================');
+  console.log('                                  CARI & FILTER DATA TAGIHAN (SEARCH)');
+  console.log('=========================================================================================================');
+
+  const kataKunci: string = inputTeksValid('Masukkan kata kunci pencarian (Nama Pelanggan atau ID): ').toLowerCase();
+
+  console.log('\nPilih Filter Tambahan:');
+  console.log('1. Semua Golongan & Status (Tanpa Filter Tambahan)');
+  console.log('2. Filter Berdasarkan Golongan Daya (R1 / R2 / B1)');
+  console.log('3. Filter Berdasarkan Status Pembayaran (Tepat Waktu / Terlambat)');
+  const pilihanFilter: number = inputAngkaValid('Pilih jenis filter (1-3): ', 1, 3);
+
+  let filterGolongan: number = 0;
+  let filterStatus: number = 0;
+
+  if (pilihanFilter === 2) {
+    console.log('Pilih Golongan: 1 = R1 (900 VA), 2 = R2 (1300 VA), 3 = B1 (2200 VA)');
+    filterGolongan = inputAngkaValid('Masukkan pilihan golongan (1-3): ', 1, 3);
+  } else if (pilihanFilter === 3) {
+    console.log('Pilih Status: 1 = Tepat Waktu, 2 = Terlambat');
+    filterStatus = inputAngkaValid('Masukkan pilihan status (1-2): ', 1, 2);
+  }
+
+  // Pencarian dengan array filter() & penerapan nested if 3 tingkat
+  const hasilPencarian: TagihanListrik[] = daftarTagihan.filter((item: TagihanListrik) => {
+    const cocokKataKunci: boolean =
+      item.namaPelanggan.toLowerCase().includes(kataKunci) ||
+      item.id.toLowerCase().includes(kataKunci);
+
+    // Tingkat 1: Cek kecocokan kata kunci nama atau ID
+    if (cocokKataKunci) {
+      // Tingkat 2: Cek jenis filter tambahan yang dipilih
+      if (pilihanFilter === 1) {
+        return true;
+      } else if (pilihanFilter === 2) {
+        // Tingkat 3: Cek kecocokan golongan daya spesifik
+        if (filterGolongan === 1 && item.golonganDaya.startsWith('R1')) {
+          return true;
+        } else if (filterGolongan === 2 && item.golonganDaya.startsWith('R2')) {
+          return true;
+        } else if (filterGolongan === 3 && item.golonganDaya.startsWith('B1')) {
+          return true;
+        }
+      } else if (pilihanFilter === 3) {
+        // Tingkat 3: Cek kecocokan status pembayaran
+        if (filterStatus === 1 && !item.isTerlambat) {
+          return true;
+        } else if (filterStatus === 2 && item.isTerlambat) {
+          return true;
+        }
+      }
+    }
+    return false;
+  });
+
+  console.log('\n---------------------------------------------------------------------------------------------------------');
+if (hasilPencarian.length === 0) {
+  console.log(`[INFO] Data tagihan dengan kata kunci "${kataKunci}" dan filter tersebut tidak ditemukan (0 hasil).`);
+} else {
+  console.log(`Ditemukan ${hasilPencarian.length} data tagihan yang sesuai:\n`);
+  console.log('ID       | Nama Pelanggan       | Golongan       | Pemakaian | Status           | Total Bayar');
+  console.log('---------------------------------------------------------------------------------------------------------');
+
+  hasilPencarian.forEach((tagihan: TagihanListrik) => {
+    const statusTeks: string = tagihan.isTerlambat
+      ? `Terlambat (${tagihan.hariTerlambat}h)`
+      : 'Tepat Waktu';
+
+    const idKolom: string = tagihan.id.padEnd(8);
+    const namaKolom: string = tagihan.namaPelanggan.padEnd(20);
+    const golonganKolom: string = tagihan.golonganDaya.padEnd(14);
+    const kwhKolom: string = `${tagihan.pemakaianKWh} kWh`.padEnd(9);
+    const statusKolom: string = statusTeks.padEnd(16);
+    const totalKolom: string = formatRupiah(tagihan.totalBayar);
+
+    console.log(`${idKolom} | ${namaKolom} | ${golonganKolom} | ${kwhKolom} | ${statusKolom} | ${totalKolom}`);
+  });
+  console.log('---------------------------------------------------------------------------------------------------------');
+}
+
+  readlineSync.question('\nTekan Enter untuk kembali ke menu utama...');
 }
 
 // 4. FUNGSI MENU UTAMA & NAVIGASI (Looping + Seleksi Kondisi)
