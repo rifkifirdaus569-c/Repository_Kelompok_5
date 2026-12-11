@@ -1,7 +1,14 @@
-## Anggota Kelompok & Pembagian Tugas
+# Sistem Manajemen dan Perhitungan Tagihan Listrik serta Denda Pelanggan
 
-| Nama & NIM | Akun GitHub | Fitur / Bagian Kode yang Dikerjakan | Tautan Pull Request Utama |
-|---|---|---|---|
-| **Arsyad Dhiyaul Haq**<br>NIM: 26314070111076 | [@arsyadarttz](https://github.com/arsyadarttz) | Setup awal repository & konfigurasi TypeScript, perancangan struktur interface `TagihanListrik` & seed data (5 data awal), kerangka Menu Utama (`while` loop & `switch`), serta implementasi fitur **Create** & validasi input. | [Pull Request #1](https://github.com/rifkifirdaus569-c/Repository_Kelompok_5/pull/2) |
-| **Meisa Khairunisa**<br>NIM: 263140707111019 | [@meisakhairunisameisa-svg](https://github.com/meisakhairunisameisa-svg) | Integrasi fungsi kalkulasi inti dari proyek UTS (tarif golongan R1/R2/B1, kategori pemakaian, denda bertingkat, diskon & cashback), implementasi fitur **Read** (tampil semua & detail by ID) dan fitur **Update** (hitung ulang otomatis), serta penyusunan Bab I & Bab II (Flowchart). | [Pull Request #2](https://github.com/rifkifirdaus569-c/Repository_Kelompok_5/pull/3) |
-| **Muhammad Rifqi Firdaus**<br>NIM: 263140700111019 | [@rifkifirdaus569-c](https://github.com/rifkifirdaus569-c) | Pembuatan & pengelolaan repository Public utama, implementasi fitur **Delete** (konfirmasi Y/N dengan `splice`/`filter`) dan fitur **Search** (kata kunci case-insensitive + filter golongan/status), pemenuhan operator & variasi loop, serta finalisasi `README.md`. | [Pull Request #3](https://github.com/.../pull/3) |
+Aplikasi berbasis console (CLI) menggunakan **TypeScript** untuk mengelola pencatatan pemakaian listrik bulanan, menghitung tarif dasar berdasarkan golongan daya, denda keterlambatan, diskon hemat energi, serta operasi lengkap **CRUD (Create, Read, Update, Delete)** dan **Search & Filter**.
+
+---
+
+## Cara Instalasi dan Menjalankan Program
+
+Pastikan **Node.js** dan **npm** sudah terinstal di komputer Anda, lalu jalankan perintah berikut di terminal:
+
+1. **Clone repository ini:**
+   ```bash
+   git clone [https://github.com/rifkifirdaus569-c/Repository_Kelompok_5.git](https://github.com/rifkifirdaus569-c/Repository_Kelompok_5.git)
+   cd Repository_Kelompok_5
